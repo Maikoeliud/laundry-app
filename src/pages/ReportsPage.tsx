@@ -3,7 +3,7 @@ import { money } from "../utils";
 
 export function ReportsPage({ data }: { data: Laundry }) {
   const report = data.report;
-  if (!report) return <p className="notice">No report data is available yet.</p>;
+  if (!report) return <p className="notice">No reported data is available yet.</p>;
 
   const statuses = ["Washing", "Ready", "Paid", "Delivered"];
 

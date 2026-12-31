@@ -30,7 +30,7 @@ export function OrderForm({ services, onSave, initialClient = "", initialPhone =
   }
 
   return (
-    <Card title="New order">
+    <Card title="New Order">
       <form onSubmit={submit}>
         <Field label="Client name" required value={client} onChange={(e) => setClient(e.target.value)} />
         <Field label="Phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
