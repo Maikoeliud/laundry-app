@@ -5,7 +5,7 @@ export const money = (n: number) => `KSh ${n.toLocaleString()}`;
 export const sum = (items: Item[]) => items.reduce((s, i) => s + i.price * i.qty, 0);
 export const intl = (p: string) => p.replace(/\D/g, "").replace(/^0/, "254");
 export const describe = (items: Item[]) => items.map((i) => `${i.qty} x ${i.name}`).join(", ");
-
+//  Utils
 export function pickupLink(o: Order, via: "sms" | "whatsapp") {
   const due = o.status === "Ready" ? ` Amount due: ${money(sum(o.items))}.` : "";
   const text = encodeURIComponent(
