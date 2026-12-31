@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS laundries (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  laundry_id INTEGER NOT NULL REFERENCES laundries(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS services (
+  id SERIAL PRIMARY KEY,
+  laundry_id INTEGER NOT NULL REFERENCES laundries(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  price NUMERIC(12,2) NOT NULL DEFAULT 0,
+  UNIQUE(laundry_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id SERIAL PRIMARY KEY,
+  laundry_id INTEGER NOT NULL REFERENCES laundries(id) ON DELETE CASCADE,
+  client TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  items JSONB NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Washing',
+  received_date TEXT NOT NULL,
+  notified BOOLEAN NOT NULL DEFAULT FALSE,
+  method TEXT,
+  code TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS orders_mpesa_code
+  ON orders(laundry_id, code) WHERE code IS NOT NULL;
