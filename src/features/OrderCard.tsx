@@ -2,6 +2,7 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import type { Method, Order } from "../types";
 import { describe, money, pickupLink, sum } from "../utils";
+import { api } from "../api";
 
 interface Props {
   order: Order;
@@ -31,6 +32,22 @@ export function OrderCard({ order: o, usedCodes, onChange }: Props) {
     onChange({ status: "Paid", method, code });
   }
 
+  async function requestMpesa() {
+    const token = localStorage.getItem("laundry-token");
+    if (!token) return;
+    const phone = window.prompt("M-Pesa phone number", o.phone);
+    if (!phone) return;
+    try {
+      await api("/payments/mpesa/stk", {
+        method: "POST",
+        body: JSON.stringify({ orderId: o.id, phone }),
+      }, token);
+      window.alert("STK Push sent. Waiting for the customer's M-Pesa confirmation.");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not start M-Pesa payment.");
+    }
+  }
+
   return (
     <Card title={`${o.client}: ${money(due)}`} tone={o.status}>
       <ol className="timeline" aria-label="Order status timeline">
@@ -49,7 +66,8 @@ export function OrderCard({ order: o, usedCodes, onChange }: Props) {
       </>)}
       {o.status === "Ready" && (<>
         <Button onClick={() => pay("Cash")}>Record cash</Button>
-        <Button onClick={() => pay("M-Pesa")}>Record M-Pesa</Button>
+        <Button onClick={() => void requestMpesa()}>Request M-Pesa</Button>
+        <Button onClick={() => pay("M-Pesa")}>Record manual M-Pesa</Button>
       </>)}
       {o.status === "Paid" && <Button onClick={() => onChange({ status: "Delivered" })}>Mark as delivered</Button>}
     </Card>

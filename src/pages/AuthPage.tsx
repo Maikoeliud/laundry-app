@@ -6,8 +6,9 @@ interface AuthResult {
   user: { name: string; laundry_id: number };
 }
 
-export function AuthPage({ onAuthenticated }: { onAuthenticated: (token: string) => void }) {
+export function AuthPage({ onAuthenticated }: { onAuthenticated: (token: string, account: "staff" | "customer") => void }) {
   const [register, setRegister] = useState(false);
+  const [account, setAccount] = useState<"staff" | "customer">("staff");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -18,11 +19,11 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (token: string)
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
     try {
-      const result = await api<AuthResult>(register ? "/auth/register" : "/auth/login", {
+      const result = await api<AuthResult>(account === "customer" ? "/customer/auth/login" : register ? "/auth/register" : "/auth/login", {
         method: "POST",
         body: JSON.stringify(payload),
       });
-      onAuthenticated(result.token);
+      onAuthenticated(result.token, account);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Authentication failed.");
     } finally {
@@ -45,6 +46,9 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (token: string)
         </form>
         <button className="link" onClick={() => { setRegister(!register); setError(""); }}>
           {register ? "Already have a workspace? Sign in" : "New here? Create a workspace"}
+        </button>
+        <button className="link" onClick={() => { setAccount(account === "staff" ? "customer" : "staff"); setRegister(false); setError(""); }}>
+          {account === "staff" ? "Customer order tracking" : "Staff sign in"}
         </button>
       </section>
     </main>
