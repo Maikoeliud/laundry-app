@@ -135,8 +135,17 @@ app.post("/api/customer/auth/login", async (req, res) => {
 });
 
 app.get("/api/customer/orders", customerAuth, async (req, res) => {
-  const result = await pool.query("SELECT id,client,phone,items,status,received_date AS date,notified FROM orders WHERE laundry_id=$1 AND customer_id=$2 ORDER BY created_at DESC", [req.customer.laundryId, req.customer.customerId]);
+  const result = await pool.query("SELECT id,client,phone,items,status,received_date AS date,notified,pickup_requested_at FROM orders WHERE laundry_id=$1 AND customer_id=$2 ORDER BY created_at DESC", [req.customer.laundryId, req.customer.customerId]);
   res.json(result.rows);
+});
+
+app.post("/api/customer/orders/:id/pickup-request", customerAuth, async (req, res) => {
+  const result = await pool.query(
+    "UPDATE orders SET pickup_requested_at=COALESCE(pickup_requested_at,NOW()) WHERE id=$1 AND laundry_id=$2 AND customer_id=$3 AND status='Ready' RETURNING id,status,pickup_requested_at",
+    [req.params.id, req.customer.laundryId, req.customer.customerId]
+  );
+  if (!result.rows[0]) return res.status(409).json({ error: "This order is not ready for pickup or could not be found." });
+  res.json(result.rows[0]);
 });
 
 app.get("/api/services", auth, async (req, res) => {

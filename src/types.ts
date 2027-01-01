@@ -5,4 +5,5 @@ export interface Item { name: string; price: number; qty: number }
 export interface Order {
   id: number; client: string; phone: string; items: Item[]; status: Status;
   date: string; notified?: boolean; method?: string; code?: string;
+  pickup_requested_at?: string;
 }
