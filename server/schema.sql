@@ -47,10 +47,12 @@ CREATE TABLE IF NOT EXISTS orders (
   notified BOOLEAN NOT NULL DEFAULT FALSE,
   method TEXT,
   code TEXT,
+  pickup_requested_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_id INTEGER REFERENCES customers(id);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS pickup_requested_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS mpesa_payments (
   id SERIAL PRIMARY KEY,
